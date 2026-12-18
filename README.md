@@ -74,7 +74,7 @@ cp .env.example .env && docker compose up --build    # Postgres + Gunicorn + Ngi
 ```
 
 ## Deploy (Render)
-`render.yaml` is a Render Blueprint: one Python web service plus a Postgres database.
+`render.yaml` is a Render Blueprint for one Python web service backed by Postgres. `DATABASE_SCHEMA` lets it share a Postgres server with another app: its tables live in their own schema.
 
 - Static files are served by WhiteNoise, so no Nginx is needed.
 - `RESUME_STORAGE=database` keeps resume files in Postgres, because the free web tier's disk is wiped on every restart. On a host with a persistent disk, leave it as `filesystem` and point `PRIVATE_MEDIA_ROOT` at the disk.

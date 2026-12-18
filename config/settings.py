@@ -104,6 +104,13 @@ DATABASES = {
     if DATABASE_URL
     else {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3", "ATOMIC_REQUESTS": True}
 }
+# Optional Postgres schema, so this app can share a database server with another app without
+# table-name clashes. Created by `manage.py ensure_db_schema` before migrations run.
+DATABASE_SCHEMA = env("DATABASE_SCHEMA", "")
+if DATABASE_URL and DATABASE_SCHEMA:
+    if not DATABASE_SCHEMA.isidentifier():
+        raise ValueError("DATABASE_SCHEMA must be a plain identifier, e.g. jobportal")
+    DATABASES["default"]["OPTIONS"] = {"options": f"-c search_path={DATABASE_SCHEMA}"}
 
 REDIS_URL = env("REDIS_URL")
 CACHES = {
@@ -169,6 +176,10 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "no-reply@jobportal.example")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 # --- Security hardening (on automatically when DEBUG is off) -------------------
+if not DEBUG and RESUME_STORAGE == "database" and not DATABASE_URL:
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured("RESUME_STORAGE=database needs DATABASE_URL (a persistent Postgres database).")
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
