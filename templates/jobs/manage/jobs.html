@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="band" style="padding-top:18px">
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:0">
+      <div><h1 style="margin:0">Admin dashboard</h1><p class="muted">Post jobs, review applicants and move them through the pipeline.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="{% url 'jobs:applicants' %}">All applicants</a><a class="btn" href="{% url 'jobs:job-create' %}">+ Add job opening</a></div>
+    </div>
+    <div class="stats five">
+      <div><span class="muted small">Open jobs</span><b>{{ stats.open }}</b></div>
+      <div><span class="muted small">Total applicants</span><b>{{ stats.applicants }}</b></div>
+      <div><span class="muted small">New this week</span><b>{{ stats.new_week }}</b></div>
+      <div><span class="muted small">Waiting for review</span><b style="color:var(--warn)">{{ stats.to_review }}</b></div>
+      <div><span class="muted small">Interviews scheduled</span><b>{{ stats.interviews }}</b></div>
+    </div>
+    <nav class="chips" aria-label="Filter by status" style="margin:0 0 14px">
+      <a href="{% url 'jobs:manage-jobs' %}" class="{% if not status %}on{% endif %}">All</a>
+      {% for v, l in statuses %}<a href="?status={{ v }}" class="{% if status == v %}on{% endif %}">{{ l }}</a>{% endfor %}
+    </nav>
+    <div class="scroll">
+      <table class="table">
+        <thead><tr><th>Job opening</th><th>Status</th><th>Applicants</th><th>Deadline</th><th>Posted</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for j in jobs %}
+          <tr>
+            <td class="wrap-cell"><a href="{{ j.get_absolute_url }}"><b>{{ j.title }}</b></a><br><span class="small muted">{{ j.company }} · {{ j.location }}</span></td>
+            <td><span class="badge job-{{ j.status }}">{{ j.get_status_display }}</span>{% if j.status == "published" and not j.is_open %}<br><span class="small" style="color:var(--fin-d)">Deadline passed</span>{% endif %}</td>
+            <td><a href="{% url 'jobs:applicants' %}?job={{ j.pk }}"><b>{{ j.n_total }}</b> total</a>{% if j.n_new %}<br><span class="small" style="color:var(--warn)">{{ j.n_new }} new</span>{% endif %}</td>
+            <td>{{ j.deadline|date:"j M Y"|default:"—" }}</td>
+            <td>{{ j.published_at|date:"j M Y"|default:"Not yet" }}</td>
+            <td><div class="row-actions">
+              <a class="btn ghost mini" href="{% url 'jobs:job-edit' j.pk %}">Edit</a>
+              <form method="post" action="{% url 'jobs:job-status' j.pk %}">{% csrf_token %}
+                {% if j.status == "published" %}<input type="hidden" name="status" value="closed"><button class="btn ghost mini" type="submit">Close</button>
+                {% else %}<input type="hidden" name="status" value="published"><button class="btn ghost mini" type="submit">Publish</button>{% endif %}
+              </form>
+              <a class="btn ghost mini danger" href="{% url 'jobs:job-delete' j.pk %}">Delete</a>
+            </div></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted" style="text-align:center;padding:30px">No job openings yet. <a href="{% url 'jobs:job-create' %}">Add the first one</a>.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

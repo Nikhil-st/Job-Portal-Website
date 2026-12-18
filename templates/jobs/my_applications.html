@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}My applications · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="band" style="padding-top:14px">
+  <div class="wrap">
+    <div class="sec-head"><div><h1 style="margin:0">My applications</h1><p class="muted">Follow the status of every job you've applied for.</p></div>
+      <a class="btn ghost" href="{% url 'jobs:jobs' %}">Browse jobs</a></div>
+    {% if not profile.resume %}<p class="flash" style="margin:0 0 16px">Tip: <a href="{% url 'jobs:profile' %}">save a default resume</a> to apply to future jobs in one click.</p>{% endif %}
+    {% for a in apps %}
+      <article class="app-card">
+        <div>
+          <h3><a href="{{ a.job.get_absolute_url }}">{{ a.job.title }}</a></h3>
+          <p class="job-meta"><span class="job-company">{{ a.job.company }}</span> · {{ a.job.location }} · Applied {{ a.created_at|date:"j M Y" }} · Ref {{ a.reference }}</p>
+          <ol class="pipeline" aria-label="Application progress">
+            {% with s=a.status %}
+            <li class="{% if s != 'withdrawn' %}done{% endif %}">Submitted</li>
+            <li class="{% if s == 'shortlisted' or s == 'interview' or s == 'offered' or s == 'hired' %}done{% endif %}">Shortlisted</li>
+            <li class="{% if s == 'interview' or s == 'offered' or s == 'hired' %}done{% endif %}">Interview</li>
+            <li class="{% if s == 'offered' or s == 'hired' %}done{% endif %}">Offer</li>
+            {% endwith %}
+          </ol>
+        </div>
+        <div class="app-side">
+          <span class="badge app-{{ a.status }}">{{ a.get_status_display }}</span>
+          <a href="{% url 'jobs:resume' a.pk %}" class="small">Resume: {{ a.resume_name|truncatechars:28 }}</a>
+          {% if a.can_withdraw %}
+          <details class="withdraw"><summary>Withdraw</summary>
+            <form method="post" action="{% url 'jobs:withdraw' a.reference %}">{% csrf_token %}
+              <p class="small">Withdraw your application for {{ a.job.title }}? You can't undo this.</p>
+              <button type="submit" class="btn ghost">Yes, withdraw</button></form></details>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty"><h2>You haven't applied for any jobs yet</h2><p class="muted" style="margin-inline:auto">When you apply, you'll be able to follow each application here.</p><a class="btn" href="{% url 'jobs:jobs' %}">See open jobs</a></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

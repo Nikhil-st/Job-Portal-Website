@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sign in · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="band" style="padding-top:20px">
+  <div class="wrap narrow" style="max-width:480px">
+    <h1>Sign in</h1>
+    <p class="muted">Candidates and admins sign in here.</p>
+    <form method="post" class="panel" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <div class="form-grid one">
+        {% include "jobs/_field.html" with f=form.username %}
+        {% include "jobs/_field.html" with f=form.password %}
+      </div>
+      <p class="small" style="text-align:right;margin:8px 0 0"><a href="{% url 'jobs:password-reset' %}">Forgot your password?</a></p>
+      <button type="submit" style="width:100%;margin-top:12px">Sign in</button>
+      <p class="small" style="text-align:center;margin:12px 0 0">New here? <a href="{% url 'jobs:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

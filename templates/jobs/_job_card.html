@@ -1,0 +1,21 @@
+{% load job_extras %}
+<article class="job-card">
+  <div class="job-main">
+    <h3><a href="{{ job.get_absolute_url }}">{{ job.title }}</a></h3>
+    <p class="job-meta"><span class="job-company">{{ job.company }}</span> · {{ job.location }} · {{ job.get_work_mode_display }}</p>
+    <p class="job-summary">{{ job.summary }}</p>
+    <ul class="tags">
+      <li>{{ job.experience_label }}</li>
+      <li>{{ job.get_employment_type_display }}</li>
+      <li>{{ job.get_category_display }}</li>
+      {% if job.shift != "day" %}<li>{{ job.get_shift_display }}</li>{% endif %}
+      {% if job.salary_label %}<li class="pay">{{ job.salary_label }}</li>{% endif %}
+      {% for s in job.skills|slice:":3" %}<li class="skill">{{ s }}</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="job-side">
+    <span class="small muted">{{ job.published_at|posted_ago }}</span>
+    {% if job.days_left is not None and job.days_left <= 7 %}<span class="badge closing">{% if job.days_left == 0 %}Closes today{% else %}Closes in {{ job.days_left }} day{{ job.days_left|pluralize }}{% endif %}</span>{% endif %}
+    {% if job.pk in applied %}<span class="badge confirmed">Applied</span>{% else %}<a class="btn" href="{{ job.get_absolute_url }}">View &amp; apply</a>{% endif %}
+  </div>
+</article>

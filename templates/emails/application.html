@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>{{ a.job.title }}</title></head>
+<body style="margin:0;padding:0;background:#eaf4fb;font-family:Arial,Helvetica,sans-serif;color:#0e1c2b">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eaf4fb;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden">
+  <tr><td style="background:#0e1c2b;padding:18px 28px;color:#ffffff;font-size:22px;font-weight:bold">{{ site_name }}</td></tr>
+  <tr><td style="padding:28px 28px 8px">
+    <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25">{% if kind == "received" %}Your application has been received{% elif kind == "shortlisted" %}You've been shortlisted{% elif kind == "interview" %}Interview invitation{% elif kind == "offered" %}You've received an offer{% else %}An update on your application{% endif %}</h1>
+    <p style="margin:0 0 14px;font-size:16px;line-height:1.55">Hi {{ a.full_name.split.0 }},</p>
+    <p style="margin:0 0 14px;font-size:16px;line-height:1.55">{% if kind == "received" %}Thank you for applying for <b>{{ a.job.title }}</b> at <b>{{ a.job.company }}</b>. The hiring team will review your application, usually within 5 working days.{% elif kind == "shortlisted" %}Good news: you've been shortlisted for <b>{{ a.job.title }}</b> at <b>{{ a.job.company }}</b>. The hiring team will be in touch about next steps.{% elif kind == "interview" %}<b>{{ a.job.company }}</b> would like to invite you to interview for <b>{{ a.job.title }}</b>.{% elif kind == "offered" %}Congratulations! <b>{{ a.job.company }}</b> would like to offer you the role of <b>{{ a.job.title }}</b>. They'll contact you with the details.{% else %}Thank you for your interest in <b>{{ a.job.title }}</b> at {{ a.job.company }} and for the time you put into your application. After careful review, they've decided not to move forward with your application for this role. We'd encourage you to apply for other jobs that match your experience.{% endif %}</p>
+    {% if note %}<p style="margin:0 0 14px;font-size:15px;line-height:1.5;background:#eaf4fb;border-radius:10px;padding:12px 14px"><b>Message from the hiring team:</b><br>{{ note|linebreaksbr }}</p>{% endif %}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;border-top:1px solid #cfe0ec;margin-top:6px">
+      <tr><td style="padding:10px 0;color:#4d6275;border-bottom:1px solid #cfe0ec;width:40%">Job</td><td style="padding:10px 0;border-bottom:1px solid #cfe0ec">{{ a.job.title }}</td></tr>
+      <tr><td style="padding:10px 0;color:#4d6275;border-bottom:1px solid #cfe0ec">Company</td><td style="padding:10px 0;border-bottom:1px solid #cfe0ec">{{ a.job.company }} · {{ a.job.location }}</td></tr>
+      <tr><td style="padding:10px 0;color:#4d6275;border-bottom:1px solid #cfe0ec">Reference</td><td style="padding:10px 0;border-bottom:1px solid #cfe0ec">{{ a.reference }}</td></tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:22px 28px 26px"><a href="{{ site_url }}{% url 'jobs:my-applications' %}" style="display:inline-block;background:#e2412f;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;padding:13px 22px;border-radius:10px">Track my applications</a></td></tr>
+  <tr><td style="background:#f6fafd;padding:14px 28px;font-size:12px;color:#4d6275">You're receiving this because you applied for a job on {{ site_name }}. Your details are shared only with the employers you apply to.</td></tr>
+</table></td></tr></table>
+</body></html>

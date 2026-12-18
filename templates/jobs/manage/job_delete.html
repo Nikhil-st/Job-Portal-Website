@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ job.title }} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="band"><div class="wrap narrow" style="max-width:620px">
+  <div class="panel">
+    <h1 style="font-size:34px">Delete “{{ job.title }}”?</h1>
+    {% if job.n %}
+      <p class="form-errors">This job has <b>{{ job.n }} application{{ job.n|pluralize }}</b>. Deleting it permanently removes {% if job.n == 1 %}that application and its resume{% else %}those applications and their resumes{% endif %}. This can't be undone.</p>
+      <p>If you only want to stop new applications, <b>close</b> the job instead. Applicants stay on record.</p>
+      <form method="post" action="{% url 'jobs:job-status' job.pk %}" style="margin-bottom:12px">{% csrf_token %}<input type="hidden" name="status" value="closed"><button type="submit" class="btn ghost" style="width:100%">Close the job instead</button></form>
+    {% else %}
+      <p>No one has applied yet. The job will be removed from the job listings. This can't be undone.</p>
+    {% endif %}
+    <form method="post">{% csrf_token %}
+      <button type="submit" class="btn danger-solid" style="width:100%">Delete permanently</button>
+    </form>
+    <p style="text-align:center;margin:12px 0 0"><a href="{% url 'jobs:manage-jobs' %}">Keep it and go back</a></p>
+  </div>
+</div></section>
+{% endblock %}

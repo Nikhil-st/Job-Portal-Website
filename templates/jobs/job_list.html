@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-band jobs-hero">
+  <div class="wrap">
+    <h1>Find your next job</h1>
+    <p class="lead">{{ open_count }} open job{{ open_count|pluralize }} from {{ company_count }} compan{{ company_count|pluralize:"y,ies" }}, in cities across India and remote.</p>
+    <form class="job-search" method="get" action="{% url 'jobs:jobs' %}" role="search">
+      <label class="grow">Designation, skill or company<input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="e.g. Python Developer, Data Analyst, SEO" autocomplete="off" id="job-q" data-suggest data-suggest-api="/api/v1/jobs/"></label>
+      <label>Location<select name="location" id="job-loc"><option value="">Any location</option>{% for l in locations %}<option {% if filters.location == l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label>Your experience<select name="experience" id="job-exp"><option value="">Any</option>{% for n in "0123456789"|make_list %}<option value="{{ n }}" {% if experience|stringformat:"s" == n %}selected{% endif %}>{% if n == "0" %}Fresher{% else %}{{ n }} year{{ n|pluralize }}{% endif %}</option>{% endfor %}<option value="10" {% if experience == 10 %}selected{% endif %}>10+ years</option></select></label>
+      {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+      {% if filters.work_mode %}<input type="hidden" name="work_mode" value="{{ filters.work_mode }}">{% endif %}
+      {% if filters.employment_type %}<input type="hidden" name="employment_type" value="{{ filters.employment_type }}">{% endif %}
+      <button type="submit">Search jobs</button>
+    </form>
+  </div>
+</section>
+
+<section class="band" style="padding-top:24px">
+  <div class="wrap jobs-layout">
+    <aside class="job-filters" aria-label="Filters">
+      <details open data-filter-box><summary class="filter-toggle">Filters{% if filters.category or filters.work_mode or filters.employment_type %} (on){% endif %}</summary>
+      <form method="get" id="filters">
+        <input type="hidden" name="q" value="{{ q }}">
+        {% if filters.location %}<input type="hidden" name="location" value="{{ filters.location }}">{% endif %}
+        {% if experience is not None %}<input type="hidden" name="experience" value="{{ experience }}">{% endif %}
+        <fieldset><legend>Category</legend>
+          <label class="opt"><input type="radio" name="category" value="" {% if not filters.category %}checked{% endif %}> All categories</label>
+          {% for v, label, n in categories %}<label class="opt"><input type="radio" name="category" value="{{ v }}" {% if filters.category == v %}checked{% endif %}> {{ label }} <span class="muted">({{ n }})</span></label>{% endfor %}
+        </fieldset>
+        <fieldset><legend>Work mode</legend>
+          <label class="opt"><input type="radio" name="work_mode" value="" {% if not filters.work_mode %}checked{% endif %}> Any</label>
+          {% for v, label in work_modes %}<label class="opt"><input type="radio" name="work_mode" value="{{ v }}" {% if filters.work_mode == v %}checked{% endif %}> {{ label }}</label>{% endfor %}
+        </fieldset>
+        <fieldset><legend>Job type</legend>
+          <label class="opt"><input type="radio" name="employment_type" value="" {% if not filters.employment_type %}checked{% endif %}> Any</label>
+          {% for v, label in types %}<label class="opt"><input type="radio" name="employment_type" value="{{ v }}" {% if filters.employment_type == v %}checked{% endif %}> {{ label }}</label>{% endfor %}
+        </fieldset>
+        <button type="submit" class="btn ghost" data-filter-apply>Apply filters</button>
+      </form>
+      </details>
+    </aside>
+
+    <div>
+      <div class="result-meta">
+        <span><b>{{ total }}</b> job{{ total|pluralize }}{% if q %} for “{{ q }}”{% endif %}</span>
+        {% if q or filters.category or filters.location or filters.work_mode or filters.employment_type or experience is not None %}<a href="{% url 'jobs:jobs' %}">Clear all</a>{% endif %}
+      </div>
+      {% for job in page %}{% include "jobs/_job_card.html" %}{% empty %}
+        <div class="empty">
+          <h2>No open jobs match{% if q %} “{{ q }}”{% else %} these filters{% endif %}</h2>
+          <p class="muted" style="margin-inline:auto">Try a broader designation such as “Executive” or “Developer”, a skill, or clear the filters.</p>
+          <a class="btn ghost" href="{% url 'jobs:jobs' %}">See all open jobs</a>
+        </div>
+      {% endfor %}
+      {% if page.has_other_pages %}
+      <nav class="pager" aria-label="Pages">
+        {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        {% for n in page.paginator.page_range %}{% if n == page.number %}<span class="on" aria-current="page">{{ n }}</span>{% else %}<a href="?{{ querystring }}&page={{ n }}">{{ n }}</a>{% endif %}{% endfor %}
+        {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+  // Filters apply as soon as an option is picked; the button stays for keyboard and no-JS users.
+  const f = document.getElementById("filters");
+  f.addEventListener("change", () => f.submit());
+  // On phones, start with filters folded so the jobs come first
+  if (window.matchMedia("(max-width: 900px)").matches) document.querySelector("[data-filter-box]").open = false;
+}
+</script>
+{% endblock %}

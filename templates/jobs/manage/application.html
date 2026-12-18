@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load job_extras %}
+{% block title %}{{ a.full_name }} · {{ a.job.title }}{% endblock %}
+{% block content %}
+<section class="band" style="padding-top:12px">
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:14px">
+      <div>
+        <h1 style="margin:0">{{ a.full_name }} <span class="badge app-{{ a.status }}" style="font-size:16px;vertical-align:middle">{{ a.get_status_display }}</span></h1>
+        <p class="muted">Applied for <a href="{% url 'jobs:applicants' %}?job={{ a.job_id }}">{{ a.job.title }}</a> at {{ a.job.company }} · {{ a.created_at|date:"j M Y, H:i" }} · {{ a.reference }}</p>
+      </div>
+      <a class="btn" href="{% url 'jobs:resume' a.pk %}">Download resume</a>
+    </div>
+    <div class="detail-grid">
+      <div>
+        <div class="panel">
+          <h2 style="font-size:26px">Candidate</h2>
+          <table class="summary">
+            <tr><th>Email</th><td><a href="mailto:{{ a.email }}">{{ a.email }}</a></td></tr>
+            <tr><th>Phone</th><td><a href="tel:{{ a.phone }}">{{ a.phone }}</a></td></tr>
+            <tr><th>Current city</th><td>{{ a.city }}</td></tr>
+            <tr><th>Experience</th><td>{{ a.experience_years|floatformat:"-1" }} years <span class="muted small">(job asks {{ a.job.experience_label }})</span></td></tr>
+            <tr><th>Notice period</th><td>{% if a.notice_period_days %}{{ a.notice_period_days }} days{% else %}Can join immediately{% endif %}</td></tr>
+            <tr><th>Expected salary</th><td>{% if a.expected_salary %}₹{{ a.expected_salary|floatformat:"-1" }} LPA{% else %}Not given{% endif %}{% if a.job.salary_label %} <span class="muted small">(budget {{ a.job.salary_label }})</span>{% endif %}</td></tr>
+            <tr><th>LinkedIn</th><td>{% if a.linkedin_url %}<a href="{{ a.linkedin_url }}" target="_blank" rel="noopener noreferrer nofollow">View profile</a>{% else %}—{% endif %}</td></tr>
+            <tr><th>Resume</th><td><a href="{% url 'jobs:resume' a.pk %}">{{ a.resume_name }}</a></td></tr>
+          </table>
+          {% if a.cover_letter %}<h3 style="margin-top:18px">Why they're a good fit</h3><div class="prose">{{ a.cover_letter|linebreaks }}</div>{% endif %}
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h2 style="font-size:26px">History</h2>
+          <ol class="timeline">
+            {% for e in events %}
+              <li><span class="badge app-{{ e.to_status }}">{{ e.get_to_status_display }}</span>
+                <span><b>{{ e.actor_label }}</b> · {{ e.created_at|date:"j M Y, H:i" }}{% if e.candidate_notified %} · <span class="muted">candidate emailed</span>{% endif %}</span>
+                {% if e.note %}<p>{{ e.note }}</p>{% endif %}</li>
+            {% endfor %}
+          </ol>
+        </div>
+        {% if others %}
+        <div class="panel" style="margin-top:16px">
+          <h2 style="font-size:26px">Other applications from {{ a.full_name.split.0 }}</h2>
+          <ul class="top-dest">{% for o in others %}<li><a href="{% url 'jobs:manage-application' o.pk %}">{{ o.job.title }}</a><span class="badge app-{{ o.status }}">{{ o.get_status_display }}</span></li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+      </div>
+      <aside>
+        <div class="panel">
+          <h2 style="font-size:26px">Move to next stage</h2>
+          {% if status_form.fields.status.choices %}
+          <form method="post" action="{% url 'jobs:application-status' a.pk %}" class="stack-form">{% csrf_token %}
+            <label for="{{ status_form.status.id_for_label }}">New status{{ status_form.status }}</label>
+            <label for="{{ status_form.note.id_for_label }}">{{ status_form.note.label }}{{ status_form.note }}</label>
+            <label class="consent">{{ status_form.notify }} <span>{{ status_form.notify.label }}</span></label>
+            <button type="submit">Update status</button>
+          </form>
+          {% else %}<p class="muted">This application is {{ a.get_status_display|lower }}. No further changes are available.</p>{% endif %}
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <h2 style="font-size:26px">Internal notes</h2>
+          <form method="post" action="{% url 'jobs:application-notes' a.pk %}" class="stack-form">{% csrf_token %}
+            {{ notes_form.staff_notes }}
+            <button type="submit" class="btn ghost">Save notes</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

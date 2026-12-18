@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{% if creating %}Add job opening{% else %}Edit {{ job.title }}{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="band" style="padding-top:14px">
+  <div class="wrap" style="max-width:920px">
+    <h1>{% if creating %}Add a job opening{% else %}Edit job opening{% endif %}</h1>
+    <form method="post" class="panel" novalidate>
+      {% csrf_token %}
+      {% if form.errors %}<div class="form-errors" role="alert">Please fix the highlighted fields below.</div>{% endif %}
+      <h2 class="form-h">The role</h2>
+      <div class="form-grid">
+        {% include "jobs/_field.html" with f=form.title %}
+        {% include "jobs/_field.html" with f=form.company %}
+        {% include "jobs/_field.html" with f=form.category %}
+        {% include "jobs/_field.html" with f=form.location %}
+        {% include "jobs/_field.html" with f=form.work_mode %}
+        {% include "jobs/_field.html" with f=form.employment_type %}
+        {% include "jobs/_field.html" with f=form.shift %}
+        {% include "jobs/_field.html" with f=form.openings %}
+      </div>
+      <h2 class="form-h">Experience &amp; pay</h2>
+      <div class="form-grid four">
+        {% include "jobs/_field.html" with f=form.experience_min %}
+        {% include "jobs/_field.html" with f=form.experience_max %}
+        {% include "jobs/_field.html" with f=form.salary_min %}
+        {% include "jobs/_field.html" with f=form.salary_max %}
+      </div>
+      <p class="help" style="margin-top:6px">Leave salary empty to show “Not disclosed”.</p>
+      <h2 class="form-h">Description</h2>
+      <div class="form-grid">
+        {% include "jobs/_field.html" with f=form.summary full=True %}
+        {% include "jobs/_field.html" with f=form.description full=True %}
+        {% include "jobs/_field.html" with f=form.requirements full=True %}
+        {% include "jobs/_field.html" with f=form.benefits full=True %}
+        {% include "jobs/_field.html" with f=form.skills_text full=True %}
+      </div>
+      <h2 class="form-h">Publishing</h2>
+      <div class="form-grid">
+        {% include "jobs/_field.html" with f=form.deadline %}
+        {% include "jobs/_field.html" with f=form.status %}
+      </div>
+      <div class="actions" style="justify-content:flex-start">
+        <button type="submit">{% if creating %}Create job{% else %}Save changes{% endif %}</button>
+        <a class="btn ghost" href="{% url 'jobs:manage-jobs' %}">Cancel</a>
+        {% if not creating %}<a class="btn ghost" href="{{ job.get_absolute_url }}" target="_blank" rel="noopener">Preview</a>{% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

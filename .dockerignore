@@ -1,0 +1,9 @@
+venv/
+db.sqlite3
+private_media/
+staticfiles/
+.env
+**/__pycache__
+.pytest_cache
+.ruff_cache
+docs/screenshots

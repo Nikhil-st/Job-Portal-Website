@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Page not found · {{ SITE_NAME }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="band"><div class="wrap narrow confirm">
+  <p class="ref" style="color:var(--ink)">404</p>
+  <h1>We couldn't find that page</h1>
+  <p class="muted" style="margin-inline:auto">The job may have been filled or the link is old. Search the open jobs instead.</p>
+  <form class="job-search" action="{% url 'jobs:jobs' %}" method="get" role="search" style="grid-template-columns:minmax(0,1fr) auto;max-width:560px;margin:20px auto 0">
+    <label>Designation or skill<input type="search" name="q" maxlength="100" placeholder="e.g. Python Developer, SEO" id="nf-q" autocomplete="off" data-suggest data-suggest-api="/api/v1/jobs/"></label>
+    <button type="submit">Search jobs</button>
+  </form>
+  <div class="actions"><a class="btn ghost" href="{% url 'jobs:jobs' %}">See all open jobs</a></div>
+</div></section>
+{% endblock %}

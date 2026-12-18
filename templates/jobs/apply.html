@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="band" style="padding-top:14px">
+  <div class="wrap narrow">
+    <p class="job-meta" style="margin:0">Applying for</p>
+    <h1 style="margin-bottom:4px">{{ job.title }}</h1>
+    <p class="job-meta"><span class="job-company">{{ job.company }}</span> · {{ job.location }} · {{ job.get_work_mode_display }} · {{ job.experience_label }}</p>
+    <form method="post" enctype="multipart/form-data" class="panel" novalidate data-apply-form>
+      {% csrf_token %}
+      {% if form.errors %}<div class="form-errors" role="alert">Please fix the highlighted fields below.</div>{% endif %}
+
+      <h2 class="form-h">Your resume</h2>
+      {% if form.has_saved_resume %}
+        <fieldset class="choice">{% for r in form.resume_choice %}<label class="opt">{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}</fieldset>
+      {% else %}{{ form.resume_choice }}{% endif %}
+      <div class="upload{% if form.resume_file.errors %} field-error{% endif %}" data-upload {% if form.has_saved_resume and form.resume_choice.value != "new" %}hidden{% endif %}>
+        <label for="{{ form.resume_file.id_for_label }}">Resume <span class="req" aria-hidden="true">*</span></label>
+        <input type="file" name="resume_file" id="{{ form.resume_file.id_for_label }}" accept=".pdf,.doc,.docx">
+        <span class="help">{{ form.resume_file.help_text }}</span>
+        {{ form.resume_file.errors }}
+        {% if form.has_saved_resume %}<label class="consent">{{ form.save_to_profile }} <span>{{ form.save_to_profile.label }}</span></label>{% else %}<input type="hidden" name="save_to_profile" value="on">{% endif %}
+      </div>
+
+      <h2 class="form-h">Your details</h2>
+      <p class="muted small" style="margin-top:-6px">Applying as <b>{{ user.get_full_name }}</b> ({{ user.email }}). <a href="{% url 'jobs:profile' %}">Edit profile</a></p>
+      <div class="form-grid">
+        {% include "jobs/_field.html" with f=form.phone %}
+        {% include "jobs/_field.html" with f=form.city %}
+        {% include "jobs/_field.html" with f=form.experience_years %}
+        {% include "jobs/_field.html" with f=form.notice_period_days %}
+        {% include "jobs/_field.html" with f=form.expected_salary %}
+        {% include "jobs/_field.html" with f=form.linkedin_url %}
+        {% include "jobs/_field.html" with f=form.cover_letter full=True %}
+      </div>
+      <label class="consent{% if form.consent.errors %} field-error{% endif %}" style="margin-top:12px">{{ form.consent }} <span>{{ form.consent.label }}</span></label>{{ form.consent.errors }}
+      <button type="submit" style="width:100%;margin-top:12px" data-submit>Submit application</button>
+      <p class="small muted" style="margin:10px 0 0">Your resume is stored privately and shared only with the hiring team for this job.</p>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+  const form = document.querySelector("[data-apply-form]");
+  const box = form.querySelector("[data-upload]");
+  const input = box.querySelector("input[type=file]");
+  form.querySelectorAll("input[name=resume_choice]").forEach((r) => r.addEventListener("change", () => {
+    box.hidden = form.querySelector("input[name=resume_choice]:checked").value !== "new";
+  }));
+  // Catch the obvious problems before a 5 MB upload, the server checks again either way
+  input.addEventListener("change", () => {
+    const f = input.files[0];
+    let msg = "";
+    if (f && !/\.(pdf|docx?)$/i.test(f.name)) msg = "Please choose a PDF or Word file.";
+    else if (f && f.size > 5 * 1024 * 1024) msg = `This file is ${(f.size / 1048576).toFixed(1)} MB. The limit is 5 MB.`;
+    input.setCustomValidity(msg);
+    if (msg) input.reportValidity();
+  });
+  form.addEventListener("submit", (e) => {
+    if (!input.checkValidity()) { e.preventDefault(); input.reportValidity(); return; }
+    const btn = form.querySelector("[data-submit]");
+    setTimeout(() => { btn.disabled = true; btn.textContent = "Uploading…"; }, 0);
+  });
+}
+</script>
+{% endblock %}

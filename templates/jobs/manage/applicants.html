@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Applicants · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<section class="band" style="padding-top:12px">
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:12px">
+      <div><h1 style="margin:0">{% if job %}{{ job.title }}{% else %}All applicants{% endif %}</h1>
+        <p class="muted">{% if job %}{{ job.company }} · {{ job.location }} · <span class="badge job-{{ job.status }}">{{ job.get_status_display }}</span> · <a href="{% url 'jobs:job-edit' job.pk %}">Edit job</a>{% else %}Every application across all job openings.{% endif %}</p></div>
+      <a class="btn ghost" href="?{{ querystring }}{% if querystring %}&{% endif %}export=csv">Export CSV</a>
+    </div>
+    <nav class="pipeline-tabs" aria-label="Filter by status">
+      <a href="?{% if job %}job={{ job.pk }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if not status %}on{% endif %}">All</a>
+      {% for v, l, n in statuses %}<a href="?status={{ v }}{% if job %}&job={{ job.pk }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if status == v %}on{% endif %}">{{ l }} <span>{{ n }}</span></a>{% endfor %}
+    </nav>
+    <form class="toolbar" method="get">
+      {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+      <label>Search<input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Name, email, phone, city or reference" id="ap-q"></label>
+      <label>Job<select name="job" id="ap-job"><option value="">All jobs</option>{% for j in jobs %}<option value="{{ j.pk }}" {% if job.pk == j.pk %}selected{% endif %}>{{ j.title }} · {{ j.company }}</option>{% endfor %}</select></label>
+      <label>Sort by<select name="sort" id="ap-sort"><option value="">Newest first</option><option value="oldest" {% if sort == "oldest" %}selected{% endif %}>Oldest first</option><option value="exp" {% if sort == "exp" %}selected{% endif %}>Most experience</option><option value="notice" {% if sort == "notice" %}selected{% endif %}>Shortest notice</option></select></label>
+      <button type="submit">Filter</button>
+      <a class="btn ghost" href="{% url 'jobs:applicants' %}{% if job %}?job={{ job.pk }}{% endif %}">Reset</a>
+    </form>
+    <p class="muted" style="margin:14px 0 8px">{{ page.paginator.count }} applicant{{ page.paginator.count|pluralize }}</p>
+    <div class="scroll">
+      <table class="table">
+        <thead><tr><th>Candidate</th>{% if not job %}<th>Job</th>{% endif %}<th>Experience</th><th>Notice</th><th>Expected</th><th>Applied</th><th>Status</th><th>Resume</th></tr></thead>
+        <tbody>
+        {% for a in page %}
+          <tr class="{% if a.is_new %}is-new{% endif %}">
+            <td class="wrap-cell"><a href="{% url 'jobs:manage-application' a.pk %}"><b>{{ a.full_name }}</b></a><br><span class="small muted">{{ a.city }} · {{ a.email }}</span></td>
+            {% if not job %}<td class="wrap-cell">{{ a.job.title }}<br><span class="small muted">{{ a.job.company }}</span></td>{% endif %}
+            <td>{{ a.experience_years|floatformat:"-1" }} yrs</td>
+            <td>{% if a.notice_period_days %}{{ a.notice_period_days }} days{% else %}Immediate{% endif %}</td>
+            <td>{% if a.expected_salary %}₹{{ a.expected_salary|floatformat:"-1" }} LPA{% else %}—{% endif %}</td>
+            <td>{{ a.created_at|date:"j M Y" }}</td>
+            <td><span class="badge app-{{ a.status }}">{{ a.get_status_display }}</span></td>
+            <td><a class="btn ghost mini" href="{% url 'jobs:resume' a.pk %}" title="{{ a.resume_name }}">Download</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="muted" style="text-align:center;padding:30px">No applicants match these filters.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page.has_other_pages %}
+    <nav class="pager" aria-label="Pages">
+      {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+      <span class="on">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

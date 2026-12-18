@@ -1,0 +1,16 @@
+{% autoescape off %}Hi {{ a.full_name.split.0 }},
+
+{% if kind == "received" %}Thank you for applying for {{ a.job.title }} at {{ a.job.company }}. Your application has been received and the hiring team will review it, usually within 5 working days.{% elif kind == "shortlisted" %}Good news: you've been shortlisted for {{ a.job.title }} at {{ a.job.company }}. The hiring team will be in touch about next steps.{% elif kind == "interview" %}{{ a.job.company }} would like to invite you to interview for {{ a.job.title }}.{% elif kind == "offered" %}Congratulations! {{ a.job.company }} would like to offer you the role of {{ a.job.title }}. They'll contact you with the details.{% elif kind == "rejected" %}Thank you for your interest in {{ a.job.title }} at {{ a.job.company }} and for the time you put into your application. After careful review, they've decided not to move forward with your application for this role. We'd encourage you to apply for other jobs that match your experience.{% endif %}
+{% if note %}
+Message from the hiring team:
+{{ note }}
+{% endif %}
+Job: {{ a.job.title }}
+Company: {{ a.job.company }} ({{ a.job.location }})
+Reference: {{ a.reference }}
+Status: {{ a.get_status_display }}
+
+Track your applications: {{ site_url }}{% url 'jobs:my-applications' %}
+
+{{ site_name }}
+{% endautoescape %}

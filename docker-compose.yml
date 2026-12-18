@@ -1,0 +1,42 @@
+# Production-like stack:  cp .env.example .env && docker compose up --build   ->  http://localhost
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: jobportal
+      POSTGRES_USER: jobportal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobportal}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobportal"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://jobportal:${POSTGRES_PASSWORD:-jobportal}@db:5432/jobportal
+      REDIS_URL: redis://redis:6379/0
+      PRIVATE_MEDIA_ROOT: /srv/private      # resumes: mounted here only, never into Nginx
+      NUM_PROXIES: "1"
+    volumes: [private_media:/srv/private, static:/app/staticfiles]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["80:80"]
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - static:/srv/static:ro
+    depends_on: [web]
+
+volumes:
+  pgdata:
+  private_media:
+  static:
